@@ -65,7 +65,6 @@ class OpenAIRealtimeSTTSession implements RealtimeSTTSession {
       this.ws = new WebSocket(url, {
         headers: {
           'Authorization': `Bearer ${this.apiKey}`,
-          'OpenAI-Beta': 'realtime=v1',
         },
       });
 
@@ -76,17 +75,21 @@ class OpenAIRealtimeSTTSession implements RealtimeSTTSession {
 
         // Configure the transcription session
         this.sendEvent({
-          type: 'transcription_session.update',
+          // GA Realtime API shape (the beta transcription_session.update was shut down)
+          type: 'session.update',
           session: {
-            input_audio_format: 'g711_ulaw',
-            input_audio_transcription: {
-              model: this.model,
-            },
-            turn_detection: {
-              type: 'server_vad',
-              threshold: 0.5,
-              prefix_padding_ms: 300,
-              silence_duration_ms: this.silenceDurationMs,
+            type: 'transcription',
+            audio: {
+              input: {
+                format: { type: 'audio/pcmu' },
+                transcription: { model: this.model },
+                turn_detection: {
+                  type: 'server_vad',
+                  threshold: 0.5,
+                  prefix_padding_ms: 300,
+                  silence_duration_ms: this.silenceDurationMs,
+                },
+              },
             },
           },
         });

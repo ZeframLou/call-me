@@ -10,12 +10,13 @@ import { TelnyxPhoneProvider } from './phone-telnyx.js';
 import { TwilioPhoneProvider } from './phone-twilio.js';
 import { OpenAITTSProvider } from './tts-openai.js';
 import { KokoroTTSProvider } from './tts-kokoro.js';
+import { ElevenLabsTTSProvider } from './tts-elevenlabs.js';
 import { OpenAIRealtimeSTTProvider } from './stt-openai-realtime.js';
 
 export * from './types.js';
 
 export type PhoneProviderType = 'telnyx' | 'twilio';
-export type TTSProviderType = 'openai' | 'kokoro';
+export type TTSProviderType = 'openai' | 'kokoro' | 'elevenlabs';
 
 export interface ProviderConfig {
   // Phone provider selection
@@ -43,6 +44,10 @@ export interface ProviderConfig {
 
   // Kokoro TTS (when ttsProvider is 'kokoro')
   kokoroUrl?: string;
+
+  // ElevenLabs TTS (when ttsProvider is 'elevenlabs')
+  elevenlabsApiKey?: string;
+  elevenlabsModel?: string;
 }
 
 export function loadProviderConfig(): ProviderConfig {
@@ -66,6 +71,8 @@ export function loadProviderConfig(): ProviderConfig {
     sttModel: process.env.CALLME_STT_MODEL || 'gpt-4o-transcribe',
     sttSilenceDurationMs,
     kokoroUrl: process.env.CALLME_KOKORO_URL,
+    elevenlabsApiKey: process.env.CALLME_ELEVENLABS_API_KEY,
+    elevenlabsModel: process.env.CALLME_ELEVENLABS_MODEL || undefined,
   };
 }
 
@@ -93,6 +100,16 @@ export function createTTSProvider(config: ProviderConfig): TTSProvider {
     provider.initialize({
       apiUrl: config.kokoroUrl,
       voice: config.ttsVoice || 'af_bella',
+    });
+    return provider;
+  }
+
+  if (config.ttsProvider === 'elevenlabs') {
+    const provider = new ElevenLabsTTSProvider();
+    provider.initialize({
+      apiKey: config.elevenlabsApiKey,
+      voice: config.ttsVoice,
+      model: config.elevenlabsModel,
     });
     return provider;
   }

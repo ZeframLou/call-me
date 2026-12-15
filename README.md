@@ -98,9 +98,11 @@ Add these to `~/.claude/settings.json` (recommended) or export them in your shel
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `CALLME_TTS_PROVIDER` | `openai` | TTS engine: `openai` or `kokoro` (free, local — see [Kokoro TTS](#kokoro-tts-free-local)) |
-| `CALLME_TTS_VOICE` | `onyx` / `af_bella` | Voice name (default depends on TTS provider) |
+| `CALLME_TTS_PROVIDER` | `openai` | TTS engine: `openai`, `kokoro` (free, local — see [Kokoro TTS](#kokoro-tts-free-local)) or `elevenlabs` (see [ElevenLabs TTS](#elevenlabs-tts)) |
+| `CALLME_TTS_VOICE` | `onyx` / `af_bella` / `JBFqnCBsd6RMkjVDRZzb` | Voice name or ElevenLabs voice ID (default depends on TTS provider) |
 | `CALLME_KOKORO_URL` | - | URL of existing Kokoro instance (e.g. `http://localhost:8880/v1`). If unset, auto-starts Docker container |
+| `CALLME_ELEVENLABS_API_KEY` | - | ElevenLabs API key (required when `CALLME_TTS_PROVIDER=elevenlabs`) |
+| `CALLME_ELEVENLABS_MODEL` | `eleven_flash_v2_5` | ElevenLabs model ID |
 | `CALLME_PORT` | `0` (auto) | Local HTTP server port (0 = OS picks a free port) |
 | `CALLME_NGROK_DOMAIN` | - | Custom ngrok domain (paid feature) |
 | `CALLME_TRANSCRIPT_TIMEOUT_MS` | `180000` | Timeout for user speech (3 minutes) |
@@ -227,6 +229,21 @@ CALLME_KOKORO_URL=http://localhost:8880/v1
 **Voices:** Kokoro has different voices than OpenAI. Query available voices at `http://localhost:8880/v1/audio/voices`. Popular choices: `af_bella`, `af_sky`, `am_adam`. Set with `CALLME_TTS_VOICE`.
 
 **Requirements:** Docker (for auto-setup) or an existing Kokoro instance.
+
+---
+
+## ElevenLabs TTS
+
+Use [ElevenLabs](https://elevenlabs.io) voices for text-to-speech (`CALLME_OPENAI_API_KEY` is still required for speech-to-text):
+
+```bash
+CALLME_TTS_PROVIDER=elevenlabs
+CALLME_ELEVENLABS_API_KEY=<your ElevenLabs API key>
+CALLME_TTS_VOICE=<voice ID>  # Optional, defaults to "George"
+CALLME_ELEVENLABS_MODEL=eleven_flash_v2_5  # Optional
+```
+
+Find a voice ID in the ElevenLabs Voice Library ("Copy voice ID"). Audio is streamed as 24kHz PCM, so no transcoding is needed. `eleven_flash_v2_5` is the low-latency multilingual model.
 
 ---
 
